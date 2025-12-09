@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Smart Legal Assistant</title>
+    <style>
+        body { font-family: Arial; margin: 40px; background: #f4f4f4; }
+        h1 { color: #333; }
+        input, button { padding: 10px; margin: 5px 0; font-size: 16px; }
+        .result { margin-top: 20px; padding: 15px; background: #fff; border-radius: 5px; box-shadow: 0 0 5px rgba(0,0,0,0.1);}
+        .lawyer { margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+    <h1>Smart Legal Assistant</h1>
+    <input type="text" id="caseInput" placeholder="Describe your case here..." size="50">
+    <button onclick="analyzeCase()">Analyze</button>
+
+    <div class="result" id="result"></div>
+
+    <script>
+        async function analyzeCase() {
+            const caseText = document.getElementById('caseInput').value;
+            if (!caseText) { alert("Please enter a case description!"); return; }
+
+            const response = await fetch("/analyze", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ case: caseText })
+            });
+
+            const data = await response.json();
+            let html = `<h3>Relevant Law: ${data.law}</h3><h3>Suggested Lawyer(s):</h3>`;
+
+            data.lawyers.forEach(lawyer => {
+                html += `<div class="lawyer">${lawyer.name} (${lawyer.city}, ${lawyer.area_of_work}) - Police Station: ${lawyer.police_station}</div>`;
+            });
+
+            document.getElementById('result').innerHTML = html;
+        }
+    </script>
+</body>
+</html>
